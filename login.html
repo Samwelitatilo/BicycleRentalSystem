@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Bicycle Rental System</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Bicycle Rental System</a>
+        </div>
+    </nav>
+
+    <!-- Login Form -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+
+                <div class="card shadow">
+                    <div class="card-header text-center bg-primary text-white">
+                        <h4>Login</h4>
+                    </div>
+
+                    <div class="card-body">
+                        <form onsubmit="handleLogin(event)"> 
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input id="email" type="email" class="form-control"
+                                       placeholder="Enter email" required>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input id="password" type="password" class="form-control"
+                                       placeholder="Enter password" required>
+                            </div>
+
+                            <!-- Role Selection -->
+                            <div class="mb-3">
+                                <label class="form-label">Login As</label>
+                                <select id="roleSelect" class="form-select" required>
+                                    <option value="">Select Role</option>
+                                    <option value="user">User</option>
+                                    <option value="admin">Admin</option>
+                                    <option value="driver">Driver</option>
+                                </select>
+                            </div>
+
+                            <!-- Login Button -->
+                            <div class="d-grid">
+                                <button type="submit"
+                                        class="btn btn-primary" onclick="login()">
+                                    Login
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <div class="card-footer text-center">
+                        <small>
+                            Don’t have an account?
+                            <a href="register.html">Register</a>
+                        </small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="assets/js/script.js"></script>
+
+    <script src="assets/js/session.js"></script>
+
+    <!-- Role-aware login (no DB) -->
+    <script>
+        function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email')?.value || '';
+            const password = document.getElementById('password')?.value || '';
+            const role = document.getElementById('roleSelect')?.value || '';
+
+            if (!email || !password) {
+                alert('Please enter email and password.');
+                return;
+            }
+
+            if (!role) {
+                alert('Please select a role to continue.');
+                return;
+            }
+
+            if (role === 'admin') {
+                alert('Login successful as Admin');
+                window.location.href = 'admin/multi_bike_orders.html';
+                return;
+            }
+
+            // driver and user go to user dashboard
+            alert('Login successful as ' + (role === 'driver' ? 'Driver' : 'User'));
+            window.location.href = 'user/dashboard.html';
+        }
+    </script>
+
+</body>
+</html>

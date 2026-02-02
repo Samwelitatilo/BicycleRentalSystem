@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register | Bicycle Rental System</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">Bicycle Rental System</a>
+        </div>
+    </nav>
+
+    <!-- Registration Form -->
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+
+                <div class="card shadow">
+                    <div class="card-header text-center bg-primary text-white">
+                        <h4>Register</h4>
+                    </div>
+
+                    <div class="card-body">
+                        <form id="registerForm" onsubmit="handleRegister(event)">
+
+                            <!-- Name -->
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" placeholder="Enter full name" required>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" placeholder="Enter email" required>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="mb-3">
+                                <label class="form-label">Password</label>
+                                <input type="password" class="form-control" placeholder="Enter password" required>
+                            </div>
+
+                            <!-- Confirm Password -->
+                            <div class="mb-3">
+                                <label class="form-label">Confirm Password</label>
+                                <input type="password" class="form-control" placeholder="Confirm password" required>
+                            </div>
+
+                            <!-- Role Selection -->
+                            <div class="mb-3">
+                                <label class="form-label">Register As</label>
+                                <select class="form-select" required>
+                                    <option value="">Select Role</option>
+                                    <option value="user">User</option>
+                                    <option value="driver">Driver</option>
+                                </select>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary">Register</button>
+                            </div>
+
+                        </form>
+                    </div>
+
+                    <div class="card-footer text-center">
+                        <small>
+                            Already have an account? <a href="login.html">Login</a>
+                        </small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-success mt-3 d-none" id="successAlert" role="alert">
+        Your Registration was Successful!
+    </div>
+    <div class="alert alert-danger mt-3 d-none" id="errorAlert" role="alert">
+        Something Went Wrong!
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="assets/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="assets/js/script.js"></script>
+   
+    <script>
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const form = document.getElementById('registerForm');
+            const successAlert = document.getElementById('successAlert');
+            const errorAlert = document.getElementById('errorAlert');
+            
+            // Hide both alerts initially
+            successAlert.classList.add('d-none');
+            errorAlert.classList.add('d-none');
+            
+            // Get form values
+            const inputs = form.querySelectorAll('input, select');
+            let isValid = true;
+            
+            // Basic validation
+            inputs.forEach(input => {
+                if (!input.value) {
+                    isValid = false;
+                }
+            });
+            
+            // Check if passwords match
+            const passwords = form.querySelectorAll('input[type="password"]');
+            if (passwords[0].value !== passwords[1].value) {
+                isValid = false;
+            }
+            
+            if (isValid) {
+                successAlert.classList.remove('d-none');
+            } else {
+                errorAlert.classList.remove('d-none');
+            }
+        }
+    </script>
+
+</body>
+</html>

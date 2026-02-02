@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Return | Bicycle Rental System</title>
+<link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <span class="navbar-brand">Bicycle Rental System</span>
+    <div>
+        <button class="btn btn-outline-light btn-sm" onclick="logoutUser()">Logout</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+<h3 class="text-center mb-4">Your Active Rentals</h3>
+
+<div id="alertBox"></div>
+
+<div class="d-flex justify-content-between mb-3">
+  <div>
+    <button class="btn btn-outline-secondary btn-sm" id="adminToggle">Show Admin Overview</button>
+    <button class="btn btn-outline-info btn-sm" id="seedBtn">Seed Sample Rentals</button>
+  </div>
+  <div>
+    <button class="btn btn-primary" onclick="returnBicycles()">Return Selected Bicycles</button>
+  </div>
+</div>
+
+<table class="table table-bordered text-center">
+  <thead class="table-dark">
+    <tr>
+      <th>Select</th>
+      <th>Bicycle</th>
+      <th>Start Time</th>
+      <th>Paid Until</th>
+      <th>Overtime (hrs)</th>
+      <th>Penalty ($)</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody id="rentalTable"></tbody>
+</table>
+
+</div>
+
+<script src="../assets/js/bootstrap.bundle.min.js"></script>
+
+<script>
+let rentals = JSON.parse(localStorage.getItem("rentedBikes")) || [];
+const tableBody = document.getElementById("rentalTable");
+const alertBox = document.getElementById("alertBox");
+let adminView = false;
+
+function formatLocal(dtStr) {
+  try {
+    const d = new Date(dtStr);
+    return d.toLocaleString();
+  } catch (e) {
+    return dtStr;
+  }
+}
+
+function loadActiveRentals() {
+  tableBody.innerHTML = "";
+  let found = false;
+
+  rentals.forEach((bike, index) => {
+    // in admin view show all, otherwise only not returned
+    if (adminView || !bike.returned) {
+      found = true;
+      const paidUntil = new Date(bike.paidUntilTime);
+      const now = bike.returned ? new Date(bike.actualReturnTime) : new Date();
+      const overtimeHours = Math.max(0, Math.ceil((now - paidUntil) / (1000 * 60 * 60)));
+      const penalty = (bike.penalty || 0);
+
+      tableBody.innerHTML += `
+        <tr>
+          <td><input type="checkbox" data-index="${index}" ${bike.returned ? 'disabled' : ''}></td>
+          <td>${bike.bikeType} <br><small class="text-muted">(${bike.bikeId || 'ID-'+index})</small></td>
+          <td>${formatLocal(bike.startTime)}</td>
+          <td>${formatLocal(bike.paidUntilTime)}</td>
+          <td>${overtimeHours}</td>
+          <td>$${penalty}</td>
+          <td>${bike.returned ? '<span class="badge bg-success">Returned</span>' : '<span class="badge bg-warning text-dark">Rented</span>'}</td>
+        </tr>
+      `;
+    }
+  });
+
+  if (!found) {
+    tableBody.innerHTML = `
+      <tr>
+        <td colspan="7" class="text-muted">No rental records</td>
+      </tr>
+    `;
+  }
+}
+
+// Seed sample rentals if none exist (useful for testing without DB)
+function seedSampleRentals() {
+  if (rentals && rentals.length > 0) {
+    showAlert('Sample data already present.', 'info');
+    return;
+  }
+
+  const now = new Date();
+  const back2h = new Date(now.getTime() - 2 * 60 * 60 * 1000);
+  const back5h = new Date(now.getTime() - 5 * 60 * 60 * 1000);
+  const in1h = new Date(now.getTime() + 1 * 60 * 60 * 1000);
+
+  rentals = [
+    {
+      bikeId: 'B-101',
+      bikeType: 'City Bike',
+      startTime: back5h.toISOString(),
+      paidUntilTime: back2h.toISOString(),
+      hourlyRate: 5, // $ per overtime hour
+      returned: false,
+      penalty: 0
+    },
+    {
+      bikeId: 'B-202',
+      bikeType: 'Mountain Bike',
+      startTime: back2h.toISOString(),
+      paidUntilTime: in1h.toISOString(),
+      hourlyRate: 7,
+      returned: false,
+      penalty: 0
+    }
+  ];
+
+  localStorage.setItem('rentedBikes', JSON.stringify(rentals));
+  showAlert('Sample rentals seeded. Use Return to test overtime/penalty.', 'success');
+  loadActiveRentals();
+}
+
+loadActiveRentals();
+
+// wire up buttons
+document.getElementById('adminToggle').addEventListener('click', () => {
+  adminView = !adminView;
+  document.getElementById('adminToggle').textContent = adminView ? 'Show Active Rentals' : 'Show Admin Overview';
+  loadActiveRentals();
+});
+
+document.getElementById('seedBtn').addEventListener('click', seedSampleRentals);
+
+/* ==============================
+   RETURN LOGIC WITH PENALTY
+================================ */
+function returnBicycles() {
+  const selected = document.querySelectorAll("input[type='checkbox']:checked");
+
+  if (selected.length === 0) {
+    showAlert("Please select at least one bicycle.", "danger");
+    return;
+  }
+
+  const now = new Date();
+  let totalPenalty = 0;
+  let affectedIndexes = [];
+
+  selected.forEach(cb => {
+    const i = cb.dataset.index;
+    const bike = rentals[i];
+    const paidUntil = new Date(bike.paidUntilTime);
+
+    bike.actualReturnTime = now.toISOString();
+
+    if (now > paidUntil) {
+      const overtimeMs = now - paidUntil;
+      bike.overtimeHours = Math.ceil(overtimeMs / (1000 * 60 * 60));
+      bike.penalty = bike.overtimeHours * bike.hourlyRate;
+      bike.penaltyPaid = false;
+      totalPenalty += bike.penalty;
+      affectedIndexes.push(i);
+    } else {
+      bike.overtimeHours = 0;
+      bike.penalty = 0;
+      bike.penaltyPaid = true;
+      bike.returned = true;
+    }
+  });
+
+  localStorage.setItem("rentedBikes", JSON.stringify(rentals));
+
+  if (totalPenalty > 0) {
+    showAlert(
+      `Overtime detected!<br>
+       Total Penalty: <strong>$${totalPenalty}</strong>
+       <br><br>
+       <button class="btn btn-danger" onclick="payPenalty()">
+         Pay Penalty
+       </button>`,
+      "warning"
+    );
+  } else {
+    showAlert("Bicycle returned successfully. No penalty.", "success");
+    loadActiveRentals();
+  }
+}
+
+/* ==============================
+   PAY PENALTY
+================================ */
+function payPenalty() {
+  rentals.forEach(bike => {
+    if (bike.penalty > 0 && bike.penaltyPaid === false) {
+      bike.penaltyPaid = true;
+      bike.returned = true;
+    }
+  });
+
+  localStorage.setItem("rentedBikes", JSON.stringify(rentals));
+
+  showAlert(
+    "Penalty payment successful. Bicycle returned.",
+    "success"
+  );
+
+  loadActiveRentals();
+}
+
+/* ==============================
+   ALERT HELPER
+================================ */
+function showAlert(msg, type) {
+  alertBox.innerHTML = `
+    <div class="alert alert-${type} alert-dismissible fade show">
+      ${msg}
+      <button class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>

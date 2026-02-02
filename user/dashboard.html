@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>User Dashboard | Bicycle Rental System</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="../index.html">Bicycle Rental System</a>
+            <div>
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Placeholder -->
+    <div class="container mt-3" id="alertPlaceholder"></div>
+
+    <!-- Dashboard Cards -->
+    <div class="container mt-5">
+        <h2 class="mb-4 text-center">Successfull Login Welcome, User!</h2>
+        <div class="row g-4 justify-content-center">
+
+            <!-- Rent Bicycle -->
+            <div class="col-md-4">
+                <div class="card text-center shadow">
+                    <div class="card-body">
+                        <h5 class="card-title">Rent Bicycle</h5>
+                        <p class="card-text">Select and rent available bicycles.</p>
+                        <a href="bicycles.html" class="btn btn-primary">Rent Now</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Return Bicycle -->
+            <div class="col-md-4">
+                <div class="card text-center shadow">
+                    <div class="card-body">
+                        <h5 class="card-title">Return Bicycle</h5>
+                        <p class="card-text">Return your rented bicycles.</p>
+                        <a href="return.html" class="btn btn-success">Return Now</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <div class="row g-4 justify-content-center mt-4">
+        
+            <!-- Rental History -->
+            <div class="col-md-4">
+                <div class="card text-center shadow">
+                    <div class="card-body">
+                        <h5 class="card-title">Rental History</h5>
+                        <p class="card-text">View all your previous rentals.</p>
+                        <a href="history.html" class="btn btn-info text-white">View History</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="../assets/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS -->
+    <script src="../assets/js/script.js"></script>
+
+    <script src="../assets/js/logout.js"></script>
+   
+
+
+</body>
+</html>

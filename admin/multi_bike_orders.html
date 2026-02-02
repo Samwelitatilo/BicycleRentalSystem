@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Multi-Bike Orders | Bicycle Rental System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+    
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .stats-card {
+            border-left: 4px solid #667eea;
+            transition: transform 0.3s;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .badge-lg {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.95rem;
+        }
+        .order-item {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid #667eea;
+        }
+        .price-highlight {
+            font-size: 1.5rem;
+            color: #28a745;
+            font-weight: bold;
+        }
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(102, 126, 234, 0.05);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-close-white {
+            filter: brightness(0) invert(1);
+        }
+        .filter-section {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-dark bg-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="../index.html">🚴 Bicycle Rental Admin</a>
+            <div class="d-flex gap-2">
+                <span class="text-white me-3">Multi-Bike Orders Manager</span>
+                <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <!-- Statistics Row -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Total Orders</h6>
+                        <p class="price-highlight mb-0" id="totalOrders">60</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Total Bikes Rented</h6>
+                        <p class="price-highlight mb-0" id="totalBikes">50</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Revenue Generated</h6>
+                        <p class="price-highlight mb-0" id="totalRevenue">$1110.00</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Total Bicycles Available in the System</h6>
+                        <p class="price-highlight mb-0" id="avgBikesPerOrder">1000</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <h6 class="mb-3">Filter Orders</h6>
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <label class="form-label">Minimum Bikes</label>
+                    <input type="number" class="form-control" id="filterMinBikes" min="1" value="2" onchange="filterOrders()">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Bike Type</label>
+                    <select class="form-select" id="filterBikeType" onchange="filterOrders()">
+                        <option value="">All Types</option>
+                        <option value="Mountain Bike">Mountain Bike</option>
+                        <option value="Road Bike">Road Bike</option>
+                        <option value="Electric Bike">Electric Bike</option>
+                        <option value="City Bike">City Bike</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Sort By</label>
+                    <select class="form-select" id="sortBy" onchange="filterOrders()">
+                        <option value="date">Date (Newest)</option>
+                        <option value="quantity">Quantity (High to Low)</option>
+                        <option value="revenue">Revenue (High to Low)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button class="btn btn-warning w-100" onclick="resetFilters()">Reset Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Table -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">📋 Multi-Bike Rental Orders</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Bikes Ordered</th>
+                                <th>Bike Types</th>
+                                <th>Order Date</th>
+                                <th>Total Cost</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTable">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">No orders yet. Sample data will appear here.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Details Modal -->
+        <div class="modal fade" id="orderDetailsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Order Details</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="orderDetailsContent"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-info" onclick="printOrder()">Print Order</button>
+                        <button class="btn btn-success" onclick="exportOrder()">Export CSV</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Demo Button -->
+        <div class="mt-4 mb-4">
+            <button class="btn btn-primary" onclick="loadDemoData()">📊 Load Sample Data for Demo</button>
+            <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="../assets/js/bootstrap.bundle.min.js"></script>
+
+    <script src="../assets/js/logout.js"></script>
+
+    
+
+</body>
+</html>    

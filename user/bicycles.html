@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Available Bicycles | Bicycle Rental System</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="bg-light">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html">Bicycle Rental System</a>
+            <div class="d-flex gap-2">
+                <button class="btn btn-warning btn-sm" id="cartBtn" onclick="showCart()">
+                    🛒 Cart (<span id="cartCount">0</span>)
+                </button>
+                <button class="btn btn-outline-light btn-sm" onclick="logoutUser()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Placeholder -->
+    <div class="container mt-3" id="alertPlaceholder"></div>
+
+    <!-- Available Bicycles Table -->
+    <div class="container mt-5" id="bicyclesSection">
+        <h2 class="mb-4 text-center">Available Bicycles</h2>
+        
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Bike Type</th>
+                        <th>Available Units</th>
+                        <th>Price per Hour</th>
+                        <th>Daily Rate (Special Offer)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Mountain Bike -->
+                    <tr>
+                        <td>
+                            <strong>Mountain Bike</strong>
+                            <br><small class="text-muted">Perfect for off-road adventures</small>
+                        </td>
+                        <td><span class="badge bg-success">5 Available</span></td>
+                        <td>$5/hour</td>
+                        <td>$30/day <span class="badge bg-warning text-dark">Save 17%</span></td>
+                        <td>
+                            <button class="btn btn-primary btn-sm rent-btn" data-bike-id="1" data-bike-name="Mountain Bike" data-hourly="5" data-daily="30">Rent Now</button>
+                        </td>
+                    </tr>
+
+                    <!-- Road Bike -->
+                    <tr>
+                        <td>
+                            <strong>Road Bike</strong>
+                            <br><small class="text-muted">Fast and lightweight</small>
+                        </td>
+                        <td><span class="badge bg-success">8 Available</span></td>
+                        <td>$4/hour</td>
+                        <td>$22/day <span class="badge bg-warning text-dark">Save 13%</span></td>
+                        <td>
+                            <button class="btn btn-primary btn-sm rent-btn" data-bike-id="2" data-bike-name="Road Bike" data-hourly="4" data-daily="22">Rent Now</button>
+                        </td>
+                    </tr>
+
+                    <!-- Electric Bike -->
+                    <tr>
+                        <td>
+                            <strong>Electric Bike</strong>
+                            <br><small class="text-muted">Effortless riding with motor support</small>
+                        </td>
+                        <td><span class="badge bg-success">3 Available</span></td>
+                        <td>$6/hour</td>
+                        <td>$40/day <span class="badge bg-warning text-dark">Save 19%</span></td>
+                        <td>
+                            <button class="btn btn-primary btn-sm rent-btn" data-bike-id="3" data-bike-name="Electric Bike" data-hourly="6" data-daily="40">Rent Now</button>
+                        </td>
+                    </tr>
+
+                    <!-- City Bike -->
+                    <tr>
+                        <td>
+                            <strong>City Bike</strong>
+                            <br><small class="text-muted">Comfortable for casual rides</small>
+                        </td>
+                        <td><span class="badge bg-success">12 Available</span></td>
+                        <td>$3/hour</td>
+                        <td>$18/day <span class="badge bg-warning text-dark">Save 17%</span></td>
+                        <td>
+                            <button class="btn btn-primary btn-sm rent-btn" data-bike-id="4" data-bike-name="City Bike" data-hourly="3" data-daily="18">Rent Now</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Rental Modal -->
+    <div class="modal fade" id="rentalModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Rent <span id="bikeName"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="rentalForm">
+                        <!-- Quantity -->
+                        <div class="mb-3">
+                            <label class="form-label">Number of Bikes</label>
+                            <input type="number" class="form-control" id="bikeQuantity" min="1" max="5" value="1" required>
+                            <small class="text-muted">Select how many bikes you want to rent</small>
+                        </div>
+
+                        <!-- Start Time -->
+                        <div class="mb-3">
+                            <label class="form-label">Start Time</label>
+                            <input type="datetime-local" class="form-control" id="startTime" readonly>
+                            <small class="text-muted">Auto-populated with current time</small>
+                        </div>
+
+                        <!-- Return Time -->
+                        <div class="mb-3">
+                            <label class="form-label">Return Time</label>
+                            <input type="datetime-local" class="form-control" id="returnTime" required>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="alert alert-info">
+                            <p><strong>Hourly Rate:</strong> $<span id="hourlyRate"></span>/hour per bike</p>
+                            <p><strong>Daily Rate:</strong> $<span id="dailyRate"></span>/day per bike</p>
+                            <p id="estimatedCost" class="mb-0"><strong>Estimated Cost (Total):</strong> $0.00</p>
+                        </div>
+
+                        <!-- Cart Summary Preview -->
+                        <div class="alert alert-success" id="cartPreview" style="display:none;">
+                            <h6>Items in Cart:</h6>
+                            <div id="cartPreviewContent"></div>
+                            <p class="mb-0"><small><strong>You can add different types of bikes below!</strong></small></p>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="addToCart()">Add to Cart</button>
+                    <button type="button" class="btn btn-info" onclick="addToCartAndContinue()">Add & Continue Shopping</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal fade" id="cartModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Rental Cart</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="cartItems"></div>
+                    <div class="alert alert-warning mt-3" id="cartSummary"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="clearCart()">Clear Cart</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Shopping</button>
+                    <button type="button" class="btn btn-success" onclick="checkout()">Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rental Confirmation Modal -->
+    <div class="modal fade" id="confirmationModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">Rental Confirmation</h5>
+                </div>
+                <div class="modal-body">
+                    <h6>Rental Details:</h6>
+                    <div id="confirmationDetails" class="table-responsive"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" onclick="cancelRental()">Cancel Rentals</button>
+                    <button type="button" class="btn btn-success" onclick="completeCheckout()">Complete Payment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Return Bicycles Modal -->
+    <div class="modal fade" id="returnModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title">Return Bicycles</h5>
+                </div>
+                <div class="modal-body">
+                    <div id="returnList"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="../assets/js/bootstrap.bundle.min.js"></script>
+
+    <script src="../assets/js/logout.js"></script>
+
+
+    <!-- Custom Rental Script -->
+    <script>
+        let selectedBike = {};
+        let rentalCart = [];
+        let rentedBikes = [];
+        const rentalModal = new bootstrap.Modal(document.getElementById('rentalModal'));
+        const cartModal = new bootstrap.Modal(document.getElementById('cartModal'));
+        const confirmationModal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+        const returnModal = new bootstrap.Modal(document.getElementById('returnModal'));
+
+        // Set current time as start time
+        function setCurrentTime() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('startTime').value = now.toISOString().slice(0, 16);
+        }
+
+        // Calculate estimated cost
+        function calculateCost() {
+            const startTime = new Date(document.getElementById('startTime').value);
+            const returnTime = new Date(document.getElementById('returnTime').value);
+            const quantity = parseInt(document.getElementById('bikeQuantity').value) || 1;
+            
+            if (returnTime <= startTime) {
+                document.getElementById('estimatedCost').innerHTML = '<span class="text-danger">Return time must be after start time</span>';
+                return;
+            }
+
+            const hours = (returnTime - startTime) / (1000 * 60 * 60);
+            const days = Math.floor(hours / 24);
+            const remainingHours = hours % 24;
+
+            let costPerBike = 0;
+            if (days > 0) {
+                costPerBike = days * selectedBike.daily + remainingHours * selectedBike.hourly;
+            } else {
+                costPerBike = hours * selectedBike.hourly;
+            }
+
+            const totalCost = costPerBike * quantity;
+            document.getElementById('estimatedCost').innerHTML = `<strong>Estimated Cost (Total):</strong> $${totalCost.toFixed(2)} (${quantity} bike${quantity > 1 ? 's' : ''} × $${costPerBike.toFixed(2)})`;
+        }
+
+        // Rent button click handler
+        document.querySelectorAll('.rent-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                selectedBike = {
+                    id: this.getAttribute('data-bike-id'),
+                    name: this.getAttribute('data-bike-name'),
+                    hourly: parseFloat(this.getAttribute('data-hourly')),
+                    daily: parseFloat(this.getAttribute('data-daily'))
+                };
+
+                document.getElementById('bikeName').textContent = selectedBike.name;
+                document.getElementById('hourlyRate').textContent = selectedBike.hourly;
+                document.getElementById('dailyRate').textContent = selectedBike.daily;
+
+                setCurrentTime();
+                document.getElementById('returnTime').value = '';
+                document.getElementById('bikeQuantity').value = '1';
+                document.getElementById('estimatedCost').innerHTML = '<strong>Estimated Cost (Total):</strong> $0.00';
+
+                // Show cart preview if items exist
+                updateCartPreview();
+
+                rentalModal.show();
+            });
+        });
+
+        // Return time and quantity change handler
+        document.getElementById('returnTime').addEventListener('change', calculateCost);
+        document.getElementById('bikeQuantity').addEventListener('change', calculateCost);
+
+        // Add to cart
+        function addToCart() {
+            const startTime = document.getElementById('startTime').value;
+            const returnTime = document.getElementById('returnTime').value;
+            const quantity = parseInt(document.getElementById('bikeQuantity').value) || 1;
+
+            if (!returnTime) {
+                alert('Please select a return time');
+                return;
+            }
+
+            if (new Date(returnTime) <= new Date(startTime)) {
+                alert('Return time must be after start time');
+                return;
+            }
+
+            const estimatedCostText = document.getElementById('estimatedCost').textContent;
+            const totalCost = parseFloat(estimatedCostText.match(/\$(\d+\.\d+)/)[1]);
+            const costPerBike = totalCost / quantity;
+
+            for (let i = 0; i < quantity; i++) {
+                const cartItem = {
+                    id: Math.random(),
+                    bikeId: selectedBike.id,
+                    bikeName: selectedBike.name,
+                    startTime: new Date(startTime),
+                    returnTime: new Date(returnTime),
+                    cost: costPerBike,
+                    hourly: selectedBike.hourly,
+                    daily: selectedBike.daily
+                };
+                rentalCart.push(cartItem);
+            }
+
+            updateCartCount();
+            rentalModal.hide();
+            showAlert(`${quantity} ${selectedBike.name}(s) added to cart! Total: $${totalCost.toFixed(2)}`, 'success');
+        }
+
+        // Add to cart and continue shopping
+        function addToCartAndContinue() {
+            const startTime = document.getElementById('startTime').value;
+            const returnTime = document.getElementById('returnTime').value;
+            const quantity = parseInt(document.getElementById('bikeQuantity').value) || 1;
+
+            if (!returnTime) {
+                alert('Please select a return time');
+                return;
+            }
+
+            if (new Date(returnTime) <= new Date(startTime)) {
+                alert('Return time must be after start time');
+                return;
+            }
+
+            const estimatedCostText = document.getElementById('estimatedCost').textContent;
+            const totalCost = parseFloat(estimatedCostText.match(/\$(\d+\.\d+)/)[1]);
+            const costPerBike = totalCost / quantity;
+
+            for (let i = 0; i < quantity; i++) {
+                const cartItem = {
+                    id: Math.random(),
+                    bikeId: selectedBike.id,
+                    bikeName: selectedBike.name,
+                    startTime: new Date(startTime),
+                    returnTime: new Date(returnTime),
+                    cost: costPerBike,
+                    hourly: selectedBike.hourly,
+                    daily: selectedBike.daily
+                };
+                rentalCart.push(cartItem);
+            }
+
+            updateCartCount();
+            updateCartPreview();
+            rentalModal.hide();
+            showAlert(`${quantity} ${selectedBike.name}(s) added to cart! Select another bike type or click Cart to checkout.`, 'success');
+        }
+
+        // Update cart count
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = rentalCart.length;
+        }
+
+        // Update cart preview in rental modal
+        function updateCartPreview() {
+            const cartPreviewDiv = document.getElementById('cartPreview');
+            const cartPreviewContent = document.getElementById('cartPreviewContent');
+
+            if (rentalCart.length === 0) {
+                cartPreviewDiv.style.display = 'none';
+                return;
+            }
+
+            cartPreviewDiv.style.display = 'block';
+
+            // Group items by bike type
+            const bikeGroups = {};
+            rentalCart.forEach(item => {
+                if (!bikeGroups[item.bikeName]) {
+                    bikeGroups[item.bikeName] = { count: 0, cost: 0 };
+                }
+                bikeGroups[item.bikeName].count++;
+                bikeGroups[item.bikeName].cost += item.cost;
+            });
+
+            let previewHTML = '';
+            let totalCost = 0;
+            Object.entries(bikeGroups).forEach(([bikeName, data]) => {
+                previewHTML += `<div><strong>${bikeName}:</strong> ${data.count} bike(s) - $${data.cost.toFixed(2)}</div>`;
+                totalCost += data.cost;
+            });
+
+            previewHTML += `<hr><div><strong>Cart Total: $${totalCost.toFixed(2)}</strong></div>`;
+            cartPreviewContent.innerHTML = previewHTML;
+        }
+
+        // Show cart
+        function showCart() {
+            if (rentalCart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+
+            let cartHTML = '<h6>Selected Bicycles:</h6>';
+            let totalCost = 0;
+
+            rentalCart.forEach((item, index) => {
+                totalCost += item.cost;
+                cartHTML += `
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">${item.bikeName}</h6>
+                            <p class="mb-2">
+                                <strong>Start:</strong> ${item.startTime.toLocaleString()}<br>
+                                <strong>Return:</strong> ${item.returnTime.toLocaleString()}<br>
+                                <strong>Cost:</strong> $${item.cost.toFixed(2)}
+                            </p>
+                            <button class="btn btn-danger btn-sm" onclick="removeFromCart(${index})">Remove</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('cartItems').innerHTML = cartHTML;
+            document.getElementById('cartSummary').innerHTML = `<strong>Total Cost: $${totalCost.toFixed(2)}</strong>`;
+            cartModal.show();
+        }
+
+        // Remove from cart
+        function removeFromCart(index) {
+            rentalCart.splice(index, 1);
+            updateCartCount();
+            showCart();
+        }
+
+        // Clear cart
+        function clearCart() {
+            if (confirm('Are you sure you want to clear the cart?')) {
+                rentalCart = [];
+                updateCartCount();
+                cartModal.hide();
+                showAlert('Cart cleared', 'info');
+            }
+        }
+
+        // Checkout
+        function checkout() {
+            cartModal.hide();
+
+            let confirmHTML = '<table class="table table-sm"><thead><tr><th>Bike</th><th>Start</th><th>Return</th><th>Cost</th></tr></thead><tbody>';
+            let totalCost = 0;
+
+            rentalCart.forEach(item => {
+                totalCost += item.cost;
+                confirmHTML += `
+                    <tr>
+                        <td>${item.bikeName}</td>
+                        <td>${item.startTime.toLocaleString()}</td>
+                        <td>${item.returnTime.toLocaleString()}</td>
+                        <td>$${item.cost.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            confirmHTML += `</tbody></table>
+                <div class="alert alert-success">
+                    <h5>Total Amount Due: $${totalCost.toFixed(2)}</h5>
+                </div>`;
+
+            document.getElementById('confirmationDetails').innerHTML = confirmHTML;
+            confirmationModal.show();
+        }
+
+        // Complete checkout
+        function completeCheckout() {
+            rentedBikes = rentalCart.map(item => ({
+                ...item,
+                actualReturnTime: null,
+                penalty: 0
+            }));
+
+            rentalCart = [];
+            updateCartCount();
+            confirmationModal.hide();
+            showAlert('Payment successful! Rentals confirmed!', 'success');
+        }
+
+        // Cancel rental
+        function cancelRental() {
+            if (confirm('Cancel all rentals?')) {
+                rentalCart = [];
+                updateCartCount();
+                confirmationModal.hide();
+                showAlert('Rentals cancelled', 'warning');
+            }
+        }
+
+        // Show return page (for demo purposes - call from dashboard)
+        window.showReturnBikes = function() {
+            if (rentedBikes.length === 0) {
+                alert('No active rentals');
+                return;
+            }
+
+            let returnHTML = '<h6>Return Your Bicycles:</h6>';
+            let totalPenalty = 0;
+
+            rentedBikes.forEach((bike, index) => {
+                const expectedReturnTime = bike.returnTime;
+                const actualReturnTime = new Date(); // Current time for demo
+                const overageHours = Math.max(0, (actualReturnTime - expectedReturnTime) / (1000 * 60 * 60));
+                const penalty = overageHours * bike.hourly * 1.5; // 1.5x penalty for overtime
+                totalPenalty += penalty;
+
+                returnHTML += `
+                    <div class="card mb-3 ${penalty > 0 ? 'border-danger' : 'border-success'}">
+                        <div class="card-body">
+                            <h6 class="card-title">${bike.bikeName}</h6>
+                            <p class="mb-2">
+                                <strong>Rental Period:</strong> ${bike.startTime.toLocaleString()} to ${bike.returnTime.toLocaleString()}<br>
+                                <strong>Expected Return:</strong> ${bike.returnTime.toLocaleString()}<br>
+                                <strong>Actual Return:</strong> ${actualReturnTime.toLocaleString()}<br>
+                                <strong>Rental Cost:</strong> $${bike.cost.toFixed(2)}
+                            </p>
+                            ${penalty > 0 ? `
+                                <div class="alert alert-danger mb-0">
+                                    <strong>Overtime:</strong> ${overageHours.toFixed(2)} hours<br>
+                                    <strong>Penalty (1.5x rate):</strong> $${penalty.toFixed(2)}
+                                </div>
+                            ` : '<div class="alert alert-success mb-0">✓ Returned on time!</div>'}
+                        </div>
+                    </div>
+                `;
+            });
+
+            returnHTML += `
+                <div class="alert alert-info">
+                    <h5>Summary:</h5>
+                    <p>Rental Cost: $${rentedBikes.reduce((sum, b) => sum + b.cost, 0).toFixed(2)}</p>
+                    <p class="mb-0"><strong>Overtime Penalties: $${totalPenalty.toFixed(2)}</strong></p>
+                </div>
+                <div class="alert alert-warning">
+                    <h5>Total Amount Due: $${(rentedBikes.reduce((sum, b) => sum + b.cost, 0) + totalPenalty).toFixed(2)}</h5>
+                </div>
+            `;
+
+            document.getElementById('returnList').innerHTML = returnHTML;
+            returnModal.show();
+        };
+
+        // Function to show Bootstrap alert
+        function showAlert(message, type) {
+            const alertPlaceholder = document.getElementById('alertPlaceholder');
+            
+            const existingAlert = document.querySelector('.alert');
+            if(existingAlert) existingAlert.remove();
+
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.role = 'alert';
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+
+            alertPlaceholder.appendChild(alertDiv);
+        }
+    </script>
+
+</body>
+</html>

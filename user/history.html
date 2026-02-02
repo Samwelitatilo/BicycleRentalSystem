@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rental History | Bicycle Rental System</title>
+<link rel="stylesheet" href="../assets/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container">
+    <span class="navbar-brand">Bicycle Rental System</span>
+
+    <div>
+        <button class="btn btn-outline-light btn-sm" onclick="logout()">Logout</button>        
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+<h3 class="text-center mb-4">Your Rental History</h3>
+
+<table class="table table-bordered text-center">
+  <thead class="table-dark">
+    <tr>
+      <th>Bicycle</th>
+      <th>Start Time</th>
+      <th>Paid Until</th>
+      <th>Returned At</th>
+      <th>Overtime (hrs)</th>
+      <th>Penalty ($)</th>
+      <th>Payment Status</th>
+    </tr>
+  </thead>
+  <tbody id="historyTable"></tbody>
+</table>
+
+</div>
+
+<script src="../assets/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/logout.js"></script>
+
+
+<script>
+const rentals = JSON.parse(localStorage.getItem("rentedBikes")) || [];
+const table = document.getElementById("historyTable");
+
+function loadHistory() {
+  table.innerHTML = "";
+  if (rentals.length === 0) {
+    table.innerHTML = `<tr><td colspan="7" class="text-muted">No rental history found</td></tr>`;
+    return;
+  }
+
+  rentals.forEach(bike => {
+    let status = bike.penalty > 0 ? (bike.penaltyPaid ? "Paid" : "Unpaid") : "N/A";
+    table.innerHTML += `
+      <tr>
+        <td>${bike.bikeType}</td>
+        <td>${bike.startTime}</td>
+        <td>${bike.paidUntilTime}</td>
+        <td>${bike.actualReturnTime || "Not Returned"}</td>
+        <td>${bike.overtimeHours}</td>
+        <td>${bike.penalty}</td>
+        <td>${status}</td>
+      </tr>
+    `;
+  });
+}
+
+loadHistory();
+</script>
+
+</body>
+</html>
